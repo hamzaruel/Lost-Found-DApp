@@ -1,7 +1,7 @@
 :root {
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
   color: #3c443a;
-  background: #fffefa;
+  background: #fbfaf6;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,4 +14,6 @@
 html { min-width: 320px; scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; }
 button, input { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9caf91; outline-offset: 3px; }
 ::selection { color: #fff; background: #668268; }
