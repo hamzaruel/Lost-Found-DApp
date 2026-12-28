@@ -37,6 +37,12 @@ function App() {
   const [walletChainId, setWalletChainId] = useState(null)
   const [walletNotice, setWalletNotice] = useState('')
   const [isConnecting, setIsConnecting] = useState(false)
+  const [reportKind, setReportKind] = useState('Lost')
+  const [reportTitle, setReportTitle] = useState('')
+  const [reportCategory, setReportCategory] = useState('Electronics')
+  const [reportLocation, setReportLocation] = useState('')
+  const [formMessage, setFormMessage] = useState('')
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false)
 
   useEffect(() => {
     let isActive = true
@@ -111,6 +117,54 @@ function App() {
     }
   }
 
+  async function submitReport(event) {
+    event.preventDefault()
+    setFormMessage('')
+
+    if (!window.ethereum || !walletAddress) {
+      setFormMessage('Connect your wallet before submitting a report.')
+      return
+    }
+
+    setIsSubmittingReport(true)
+
+    try {
+      const provider = new BrowserProvider(window.ethereum)
+      const network = await provider.getNetwork()
+
+      if (Number(network.chainId) !== LOCAL_CHAIN_ID) {
+        setFormMessage(`Switch to the local Hardhat network (chain ID ${LOCAL_CHAIN_ID}).`)
+        return
+      }
+
+      const signer = await provider.getSigner()
+      const contract = new Contract(LOST_FOUND_ADDRESS, LOST_FOUND_ABI, signer)
+      const transaction = await contract.createReport(
+        reportKind === 'Lost' ? 0n : 1n,
+        reportTitle.trim(),
+        reportCategory,
+        reportLocation.trim(),
+      )
+
+      setFormMessage('Waiting for transaction confirmation...')
+      await transaction.wait()
+
+      const contractReports = await contract.getAllReports()
+      setReports(contractReports.map(mapContractReport))
+      setReportTitle('')
+      setReportLocation('')
+      setFormMessage('Report submitted to the local blockchain.')
+    } catch (error) {
+      setFormMessage(
+        error?.code === 4001
+          ? 'Transaction request was cancelled.'
+          : error?.reason || 'Transaction failed. Check your wallet and the local Hardhat node.',
+      )
+    } finally {
+      setIsSubmittingReport(false)
+    }
+  }
+
   const shortWalletAddress = walletAddress
     ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`
     : ''
@@ -157,6 +211,7 @@ function App() {
             </p>
             <div className="hero-actions">
               <a className="primary-button" href="#reports">Explore reports <span aria-hidden="true">↗</span></a>
+              <a className="text-button" href="#create-report">Report an item <span aria-hidden="true">＋</span></a>
               <a className="text-button" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
             </div>
             <div className="community-note"><span className="avatar-stack"><i>🌼</i><i>🧢</i><i>🪴</i></span><span>Neighbors helping neighbors, one item at a time.</span></div>
@@ -180,6 +235,63 @@ function App() {
           <div><strong>06</strong><span>cities connected</span></div>
           <div><strong>100%</strong><span>community powered</span></div>
           <p>Small acts. Big relief.</p>
+        </section>
+
+        <section className="create-section" id="create-report">
+          <div className="section-heading">
+            <div><div className="eyebrow">ADD TO THE COMMUNITY BOARD</div><h2>Share a lost or found item</h2></div>
+          </div>
+          <form className="report-form" onSubmit={submitReport}>
+            <label className="report-field">
+              <span>Report type</span>
+              <select value={reportKind} onChange={(event) => setReportKind(event.target.value)}>
+                <option value="Lost">Lost item</option>
+                <option value="Found">Found item</option>
+              </select>
+            </label>
+            <label className="report-field">
+              <span>Category</span>
+              <select value={reportCategory} onChange={(event) => setReportCategory(event.target.value)}>
+                <option>Electronics</option>
+                <option>Accessories</option>
+                <option>Documents</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label className="report-field">
+              <span>Item title</span>
+              <input
+                value={reportTitle}
+                onChange={(event) => setReportTitle(event.target.value)}
+                placeholder="For example, black wireless headphones"
+                maxLength={100}
+                required
+              />
+            </label>
+            <label className="report-field">
+              <span>Area or public place</span>
+              <input
+                value={reportLocation}
+                onChange={(event) => setReportLocation(event.target.value)}
+                placeholder="For example, Central Library, Lahore"
+                maxLength={100}
+                required
+              />
+            </label>
+            <div className="report-form-actions">
+              <p className="form-hint">
+                {!walletAddress
+                  ? 'Connect your wallet to submit a report.'
+                  : walletChainId === LOCAL_CHAIN_ID
+                    ? 'Your wallet is connected to Hardhat Local.'
+                    : `Switch your wallet to Hardhat Local (chain ID ${LOCAL_CHAIN_ID}).`}
+              </p>
+              <button className="primary-button" type="submit" disabled={isSubmittingReport}>
+                {isSubmittingReport ? 'Submitting...' : 'Submit report'}
+              </button>
+            </div>
+            {formMessage && <p className="form-message" role="status">{formMessage}</p>}
+          </form>
         </section>
 
         <section className="reports-section" id="reports">
