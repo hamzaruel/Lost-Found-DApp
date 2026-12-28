@@ -1,47 +1,80 @@
-import { useState } from 'react'
-import { BrowserProvider } from 'ethers'
-import { LOCAL_CHAIN_ID } from './contracts/contractConfig'
+import { useEffect, useState } from 'react'
+import { BrowserProvider, Contract, JsonRpcProvider } from 'ethers'
+import {
+  LOCAL_CHAIN_ID,
+  LOCAL_RPC_URL,
+  LOST_FOUND_ABI,
+  LOST_FOUND_ADDRESS,
+} from './contracts/contractConfig'
 import './App.css'
 
-const reports = [
-  {
-    id: 1,
-    type: 'Lost',
-    category: 'Electronics',
-    title: 'Black wireless headphones',
-    location: 'Central Library, Lahore',
-    date: 'Today · 10:30 AM',
-    mark: '🎧',
-    tone: 'lavender',
-  },
-  {
-    id: 2,
-    type: 'Found',
-    category: 'Accessories',
-    title: 'Silver keychain with 3 keys',
-    location: 'Civic Center, Islamabad',
-    date: 'Yesterday · 4:15 PM',
-    mark: '🔑',
-    tone: 'mint',
-  },
-  {
-    id: 3,
-    type: 'Lost',
-    category: 'Documents',
-    title: 'Brown leather wallet',
-    location: 'University Road, Karachi',
-    date: 'Dec 26 · 2:00 PM',
-    mark: '👛',
-    tone: 'peach',
-  },
-]
+const statusLabels = ['Open', 'Claim pending', 'Resolved', 'Cancelled']
+const categoryIcons = { Electronics: '🎧', Accessories: '🔑', Documents: '📄' }
+
+function mapContractReport(report) {
+  const kind = Number(report.kind)
+  const status = Number(report.status)
+
+  return {
+    id: Number(report.id),
+    type: kind === 0 ? 'Lost' : 'Found',
+    category: report.category,
+    title: report.title,
+    location: report.locationArea,
+    date: new Date(Number(report.createdAt) * 1000).toLocaleString(),
+    mark: categoryIcons[report.category] ?? (kind === 0 ? '🔎' : '📦'),
+    tone: kind === 0 ? 'lavender' : 'mint',
+    status: statusLabels[status] ?? 'Unknown',
+  }
+}
 
 function App() {
   const [search, setSearch] = useState('')
+  const [reports, setReports] = useState([])
+  const [isLoadingReports, setIsLoadingReports] = useState(true)
+  const [reportsError, setReportsError] = useState('')
   const [walletAddress, setWalletAddress] = useState('')
   const [walletChainId, setWalletChainId] = useState(null)
   const [walletNotice, setWalletNotice] = useState('')
   const [isConnecting, setIsConnecting] = useState(false)
+
+  useEffect(() => {
+    let isActive = true
+
+    async function loadReports() {
+      try {
+        const provider = new JsonRpcProvider(LOCAL_RPC_URL)
+        const network = await provider.getNetwork()
+
+        if (Number(network.chainId) !== LOCAL_CHAIN_ID) {
+          throw new Error('The local node is using a different chain ID.')
+        }
+
+        const contract = new Contract(LOST_FOUND_ADDRESS, LOST_FOUND_ABI, provider)
+        const contractReports = await contract.getAllReports()
+
+        if (isActive) {
+          setReports(contractReports.map(mapContractReport))
+        }
+      } catch {
+        if (isActive) {
+          setReportsError(
+            'Could not load reports. Make sure the local Hardhat node is running and the contract is deployed.',
+          )
+        }
+      } finally {
+        if (isActive) {
+          setIsLoadingReports(false)
+        }
+      }
+    }
+
+    loadReports()
+
+    return () => {
+      isActive = false
+    }
+  }, [])
 
   async function connectWallet() {
     setWalletNotice('')
@@ -156,13 +189,21 @@ function App() {
           </div>
           <label className="search-box"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search an item, place, or category..." aria-label="Search reports" /><kbd>⌘ K</kbd></label>
           <div className="report-grid">
-            {visibleReports.map((report) => (
+            {isLoadingReports && <p className="empty-state">Loading reports from the local blockchain...</p>}
+            {!isLoadingReports && reportsError && <p className="empty-state" role="alert">{reportsError}</p>}
+            {!isLoadingReports && !reportsError && visibleReports.length === 0 && (
+              <p className="empty-state">
+                {reports.length === 0
+                  ? 'No reports have been added to the local blockchain yet.'
+                  : 'No reports match your search.'}
+              </p>
+            )}
+            {!isLoadingReports && !reportsError && visibleReports.map((report) => (
               <article className="report-card" key={report.id}>
                 <div className={`item-art ${report.tone}`}><span className="item-emoji">{report.mark}</span><span className={`status-pill ${report.type.toLowerCase()}`}>{report.type}</span><span className="item-category">{report.category}</span></div>
-                <div className="report-info"><div className="report-title-row"><h3>{report.title}</h3><span className="report-arrow" aria-hidden="true">↗</span></div><p className="report-location"><span aria-hidden="true">⌖</span> {report.location}</p><div className="report-meta"><span>{report.date}</span><span className="chain-label"><i /> On-chain</span></div></div>
+                <div className="report-info"><div className="report-title-row"><h3>{report.title}</h3><span className="report-arrow" aria-hidden="true">↗</span></div><p className="report-location"><span aria-hidden="true">⌖</span> {report.location}</p><div className="report-meta"><span>{report.date}</span><span className="chain-label"><i /> {report.status}</span></div></div>
               </article>
             ))}
-            {visibleReports.length === 0 && <p className="empty-state">No demo reports match your search.</p>}
           </div>
         </section>
 
