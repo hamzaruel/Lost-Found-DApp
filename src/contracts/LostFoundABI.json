@@ -1,0 +1,352 @@
+[
+    {
+        "anonymous":  false,
+        "inputs":  [
+                       {
+                           "indexed":  true,
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       },
+                       {
+                           "indexed":  true,
+                           "internalType":  "address",
+                           "name":  "claimant",
+                           "type":  "address"
+                       }
+                   ],
+        "name":  "ClaimApproved",
+        "type":  "event"
+    },
+    {
+        "anonymous":  false,
+        "inputs":  [
+                       {
+                           "indexed":  true,
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       },
+                       {
+                           "indexed":  true,
+                           "internalType":  "address",
+                           "name":  "claimant",
+                           "type":  "address"
+                       }
+                   ],
+        "name":  "ClaimRejected",
+        "type":  "event"
+    },
+    {
+        "anonymous":  false,
+        "inputs":  [
+                       {
+                           "indexed":  true,
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       },
+                       {
+                           "indexed":  true,
+                           "internalType":  "address",
+                           "name":  "claimant",
+                           "type":  "address"
+                       }
+                   ],
+        "name":  "ClaimRequested",
+        "type":  "event"
+    },
+    {
+        "anonymous":  false,
+        "inputs":  [
+                       {
+                           "indexed":  true,
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       },
+                       {
+                           "indexed":  true,
+                           "internalType":  "address",
+                           "name":  "reporter",
+                           "type":  "address"
+                       }
+                   ],
+        "name":  "ReportCancelled",
+        "type":  "event"
+    },
+    {
+        "anonymous":  false,
+        "inputs":  [
+                       {
+                           "indexed":  true,
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       },
+                       {
+                           "indexed":  true,
+                           "internalType":  "address",
+                           "name":  "reporter",
+                           "type":  "address"
+                       },
+                       {
+                           "indexed":  false,
+                           "internalType":  "enum LostFound.ReportKind",
+                           "name":  "kind",
+                           "type":  "uint8"
+                       },
+                       {
+                           "indexed":  false,
+                           "internalType":  "string",
+                           "name":  "title",
+                           "type":  "string"
+                       },
+                       {
+                           "indexed":  false,
+                           "internalType":  "uint256",
+                           "name":  "createdAt",
+                           "type":  "uint256"
+                       }
+                   ],
+        "name":  "ReportCreated",
+        "type":  "event"
+    },
+    {
+        "inputs":  [
+                       {
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       }
+                   ],
+        "name":  "approveClaim",
+        "outputs":  [
+
+                    ],
+        "stateMutability":  "nonpayable",
+        "type":  "function"
+    },
+    {
+        "inputs":  [
+                       {
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       }
+                   ],
+        "name":  "cancelReport",
+        "outputs":  [
+
+                    ],
+        "stateMutability":  "nonpayable",
+        "type":  "function"
+    },
+    {
+        "inputs":  [
+                       {
+                           "internalType":  "enum LostFound.ReportKind",
+                           "name":  "kind",
+                           "type":  "uint8"
+                       },
+                       {
+                           "internalType":  "string",
+                           "name":  "title",
+                           "type":  "string"
+                       },
+                       {
+                           "internalType":  "string",
+                           "name":  "category",
+                           "type":  "string"
+                       },
+                       {
+                           "internalType":  "string",
+                           "name":  "locationArea",
+                           "type":  "string"
+                       }
+                   ],
+        "name":  "createReport",
+        "outputs":  [
+                        {
+                            "internalType":  "uint256",
+                            "name":  "reportId",
+                            "type":  "uint256"
+                        }
+                    ],
+        "stateMutability":  "nonpayable",
+        "type":  "function"
+    },
+    {
+        "inputs":  [
+
+                   ],
+        "name":  "getAllReports",
+        "outputs":  [
+                        {
+                            "components":  [
+                                               {
+                                                   "internalType":  "uint256",
+                                                   "name":  "id",
+                                                   "type":  "uint256"
+                                               },
+                                               {
+                                                   "internalType":  "address",
+                                                   "name":  "reporter",
+                                                   "type":  "address"
+                                               },
+                                               {
+                                                   "internalType":  "enum LostFound.ReportKind",
+                                                   "name":  "kind",
+                                                   "type":  "uint8"
+                                               },
+                                               {
+                                                   "internalType":  "string",
+                                                   "name":  "title",
+                                                   "type":  "string"
+                                               },
+                                               {
+                                                   "internalType":  "string",
+                                                   "name":  "category",
+                                                   "type":  "string"
+                                               },
+                                               {
+                                                   "internalType":  "string",
+                                                   "name":  "locationArea",
+                                                   "type":  "string"
+                                               },
+                                               {
+                                                   "internalType":  "uint256",
+                                                   "name":  "createdAt",
+                                                   "type":  "uint256"
+                                               },
+                                               {
+                                                   "internalType":  "enum LostFound.Status",
+                                                   "name":  "status",
+                                                   "type":  "uint8"
+                                               },
+                                               {
+                                                   "internalType":  "address",
+                                                   "name":  "claimant",
+                                                   "type":  "address"
+                                               }
+                                           ],
+                            "internalType":  "struct LostFound.Report[]",
+                            "name":  "allReports",
+                            "type":  "tuple[]"
+                        }
+                    ],
+        "stateMutability":  "view",
+        "type":  "function"
+    },
+    {
+        "inputs":  [
+                       {
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       }
+                   ],
+        "name":  "getReport",
+        "outputs":  [
+                        {
+                            "components":  [
+                                               {
+                                                   "internalType":  "uint256",
+                                                   "name":  "id",
+                                                   "type":  "uint256"
+                                               },
+                                               {
+                                                   "internalType":  "address",
+                                                   "name":  "reporter",
+                                                   "type":  "address"
+                                               },
+                                               {
+                                                   "internalType":  "enum LostFound.ReportKind",
+                                                   "name":  "kind",
+                                                   "type":  "uint8"
+                                               },
+                                               {
+                                                   "internalType":  "string",
+                                                   "name":  "title",
+                                                   "type":  "string"
+                                               },
+                                               {
+                                                   "internalType":  "string",
+                                                   "name":  "category",
+                                                   "type":  "string"
+                                               },
+                                               {
+                                                   "internalType":  "string",
+                                                   "name":  "locationArea",
+                                                   "type":  "string"
+                                               },
+                                               {
+                                                   "internalType":  "uint256",
+                                                   "name":  "createdAt",
+                                                   "type":  "uint256"
+                                               },
+                                               {
+                                                   "internalType":  "enum LostFound.Status",
+                                                   "name":  "status",
+                                                   "type":  "uint8"
+                                               },
+                                               {
+                                                   "internalType":  "address",
+                                                   "name":  "claimant",
+                                                   "type":  "address"
+                                               }
+                                           ],
+                            "internalType":  "struct LostFound.Report",
+                            "name":  "",
+                            "type":  "tuple"
+                        }
+                    ],
+        "stateMutability":  "view",
+        "type":  "function"
+    },
+    {
+        "inputs":  [
+
+                   ],
+        "name":  "getReportCount",
+        "outputs":  [
+                        {
+                            "internalType":  "uint256",
+                            "name":  "",
+                            "type":  "uint256"
+                        }
+                    ],
+        "stateMutability":  "view",
+        "type":  "function"
+    },
+    {
+        "inputs":  [
+                       {
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       }
+                   ],
+        "name":  "rejectClaim",
+        "outputs":  [
+
+                    ],
+        "stateMutability":  "nonpayable",
+        "type":  "function"
+    },
+    {
+        "inputs":  [
+                       {
+                           "internalType":  "uint256",
+                           "name":  "reportId",
+                           "type":  "uint256"
+                       }
+                   ],
+        "name":  "requestClaim",
+        "outputs":  [
+
+                    ],
+        "stateMutability":  "nonpayable",
+        "type":  "function"
+    }
+]

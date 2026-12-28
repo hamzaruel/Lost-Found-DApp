@@ -8,8 +8,14 @@
 .main-nav { display: flex; align-items: center; gap: 34px; margin-left: 84px; }
 .nav-link { color: #8b8c81; font-size: 12px; font-weight: 600; text-decoration: none; transition: color .2s; }
 .nav-link:hover, .nav-link.active { color: #27372a; }
-.wallet-button { display: flex; align-items: center; gap: 9px; padding: 11px 16px; color: #344a37; background: #fff; border: 1px solid #dfe5db; border-radius: 7px; font: 600 11px 'DM Sans', sans-serif; opacity: .72; cursor: not-allowed; }
-.wallet-dot, .chain-label i, .footer-chain i { width: 7px; height: 7px; border-radius: 50%; background: #729b6f; }
+.wallet-button { display: flex; align-items: center; gap: 9px; padding: 11px 16px; color: #344a37; background: #fff; border: 1px solid #dfe5db; border-radius: 7px; font: 600 11px 'DM Sans', sans-serif; cursor: pointer; transition: background .2s, border-color .2s; }
+.wallet-button:hover:not(:disabled) { background: #f5f8f2; border-color: #aebead; }
+.wallet-button:disabled { opacity: .65; cursor: wait; }
+.wallet-dot, .chain-label i, .footer-chain i { width: 7px; height: 7px; border-radius: 50%; background: #a7aa9e; }
+.wallet-dot.connected { background: #729b6f; }
+.chain-label i, .footer-chain i { background: #729b6f; }
+.wallet-notice { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #e7ddd0; border-radius: 5px; color: #79694f; background: #faf5eb; font-size: 10px; text-align: center; }
+.wallet-notice.success { color: #49684c; border-color: #dfe8d8; background: #f3f8f0; }
 .hero { min-height: 450px; display: grid; grid-template-columns: 1fr .95fr; align-items: center; gap: 42px; padding: 45px 20px 28px 34px; }
 .hero-copy { position: relative; z-index: 1; }
 .eyebrow { display: flex; align-items: center; gap: 8px; color: #7a886f; font-size: 9px; font-weight: 700; letter-spacing: 1.35px; }

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { BrowserProvider } from 'ethers'
+import { LOCAL_CHAIN_ID } from './contracts/contractConfig'
 import './App.css'
 
 const reports = [
@@ -36,6 +38,50 @@ const reports = [
 
 function App() {
   const [search, setSearch] = useState('')
+  const [walletAddress, setWalletAddress] = useState('')
+  const [walletChainId, setWalletChainId] = useState(null)
+  const [walletNotice, setWalletNotice] = useState('')
+  const [isConnecting, setIsConnecting] = useState(false)
+
+  async function connectWallet() {
+    setWalletNotice('')
+
+    if (!window.ethereum) {
+      setWalletNotice('MetaMask or a compatible browser wallet was not found.')
+      return
+    }
+
+    setIsConnecting(true)
+
+    try {
+      const provider = new BrowserProvider(window.ethereum)
+      const accounts = await provider.send('eth_requestAccounts', [])
+      const network = await provider.getNetwork()
+      const address = accounts[0] ?? ''
+      const chainId = Number(network.chainId)
+
+      setWalletAddress(address)
+      setWalletChainId(chainId)
+      setWalletNotice(
+        chainId === LOCAL_CHAIN_ID
+          ? 'Wallet connected to the local Hardhat network.'
+          : `Wallet connected. Switch to the local Hardhat network (chain ID ${LOCAL_CHAIN_ID}).`,
+      )
+    } catch (error) {
+      setWalletNotice(
+        error?.code === 4001
+          ? 'Wallet connection was cancelled.'
+          : 'Unable to connect wallet. Please try again.',
+      )
+    } finally {
+      setIsConnecting(false)
+    }
+  }
+
+  const shortWalletAddress = walletAddress
+    ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`
+    : ''
+
   const visibleReports = reports.filter((report) =>
     `${report.title} ${report.location} ${report.category}`
       .toLowerCase()
@@ -53,10 +99,20 @@ function App() {
           <a className="nav-link active" href="#reports">Browse items</a>
           <a className="nav-link" href="#how-it-works">How it works</a>
         </nav>
-        <button className="wallet-button" type="button" disabled title="Wallet connection aglay step mein add hogi">
-          <span className="wallet-dot" /> Connect wallet
+        <button className="wallet-button" type="button" onClick={connectWallet} disabled={isConnecting}>
+          <span className={`wallet-dot ${walletAddress ? 'connected' : ''}`} />
+          {isConnecting ? 'Connecting...' : walletAddress ? shortWalletAddress : 'Connect wallet'}
         </button>
       </header>
+
+      {walletNotice && (
+        <p
+          className={`wallet-notice ${walletChainId === LOCAL_CHAIN_ID ? 'success' : 'warning'}`}
+          role="status"
+        >
+          {walletNotice}
+        </p>
+      )}
 
       <main id="top">
         <section className="hero">
@@ -106,13 +162,13 @@ function App() {
                 <div className="report-info"><div className="report-title-row"><h3>{report.title}</h3><span className="report-arrow" aria-hidden="true">↗</span></div><p className="report-location"><span aria-hidden="true">⌖</span> {report.location}</p><div className="report-meta"><span>{report.date}</span><span className="chain-label"><i /> On-chain</span></div></div>
               </article>
             ))}
-            {visibleReports.length === 0 && <p className="empty-state">Is search ke liye koi demo report nahi mili.</p>}
+            {visibleReports.length === 0 && <p className="empty-state">No demo reports match your search.</p>}
           </div>
         </section>
 
         <section className="how-section" id="how-it-works">
           <div><div className="eyebrow">SIMPLE BY DESIGN</div><h2>Good things find their way.</h2></div>
-          <div className="how-steps"><div><span>01</span><h3>Share a report</h3><p>Item aur jagah ki basic details add karein.</p></div><div><span>02</span><h3>Community looks</h3><p>Log nearby reports dekh kar madad karte hain.</p></div><div><span>03</span><h3>Make the match</h3><p>Owner aur finder mil kar return arrange karte hain.</p></div></div>
+          <div className="how-steps"><div><span>01</span><h3>Share a report</h3><p>Add basic details about the item and where it was lost or found.</p></div><div><span>02</span><h3>Community looks</h3><p>People nearby can review reports and offer help.</p></div><div><span>03</span><h3>Make the match</h3><p>The owner and finder coordinate the item's return.</p></div></div>
         </section>
       </main>
       <footer><a className="brand footer-brand" href="#top"><span className="brand-mark">f</span><span>findly</span></a><span>Made for the things that matter.</span><span className="footer-chain"><i /> Built on community</span></footer>
